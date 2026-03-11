@@ -67,7 +67,12 @@ struct DpdkPort {
         uint16_t pid;
         RTE_ETH_FOREACH_DEV(pid) {
             rte_eth_dev_info info{};
-            rte_eth_dev_info_get(pid, &info);
+            int ret = rte_eth_dev_info_get(pid, &info);
+            if (ret != 0) {
+                WSDK_WARN("rte_eth_dev_info_get failed for port {}, err: {}",
+                          pid, ret);
+                continue;
+            }
             if (info.driver_name &&
                 std::string_view(info.driver_name) == driver_name) {
                 p.port_id = pid;
@@ -307,6 +312,9 @@ class WsClient {
 
         tcp_->on_close([this](std::string_view reason) {
             WSDK_WARN("TCP closed: {}", reason);
+            if (tcp_ && tcp_->state() == TcpState::CLOSE_WAIT) {
+                tcp_->close();
+            }
             bool was_open =
                 (state_ == WsState::OPEN || state_ == WsState::CLOSING);
             state_ = WsState::CLOSED;

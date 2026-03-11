@@ -50,7 +50,6 @@ let dpdk_args = [
     # --- 应用程序参数 ---
     "--driver" "net_af_packet"
     "--local-ip" "10.0.0.2"
-    "--local-port" "12345"
     "--remote-ip" "10.0.0.1"
     "--remote-port" "8080"
     "--path" "/ws"

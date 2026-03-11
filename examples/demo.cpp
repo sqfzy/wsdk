@@ -31,7 +31,7 @@ static void on_signal(int) { g_quit = true; }
 // ───────────────────────────────────────────────────────────
 struct AppArgs {
     uint32_t local_ip = RTE_IPV4(192, 168, 1, 100);
-    uint16_t local_port = 12345;
+    uint16_t local_port = 0;
     uint32_t remote_ip = RTE_IPV4(192, 168, 1, 1);
     uint16_t remote_port = 8080;
     std::string host = "192.168.1.1:8080";
@@ -74,6 +74,14 @@ static AppArgs parse_args(int argc, char** argv) {
         else if (arg == "--driver")
             a.driver = next();
     }
+
+    // 若未显式指定 local-port，则随机分配一个 Ephemeral Port
+    if (a.local_port == 0) {
+        std::mt19937 rng{std::random_device{}()};
+        std::uniform_int_distribution<uint16_t> dist(49152, 65535);
+        a.local_port = dist(rng);
+    }
+
     // 若未显式指定 host，用 remote-ip:remote-port 作为默认值
     if (a.host == "192.168.1.1:8080") {
         a.host =
